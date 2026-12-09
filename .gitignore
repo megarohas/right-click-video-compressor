@@ -1,0 +1,6 @@
+tests/_work/
+tests/_*.txt
+__pycache__/
+shellext/package/
+shellext/out/
+tests/real_sources.txt
