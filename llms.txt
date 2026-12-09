@@ -1,0 +1,20 @@
+# Right-Click Video Compressor
+
+> Free, open-source (MIT) video compressor for Windows 11 that lives in the File Explorer right-click menu. Right-click a folder ("Compress all videos in folder and subfolders"), a video ("Compress video") or several videos ("Compress 3 videos"), then choose "Downscale to 1200 px wide" or "Keep original resolution". It re-encodes to HEVC 10-bit with FFmpeg on an NVIDIA GPU (NVENC; x265 software fallback), keeps every audio track, subtitle and font, writes name.mkv next to the original, verifies the result (track counts, durations, decode test, at least 10% smaller) and only then deletes the original permanently. Skips already compressed and compact files, so re-running on a folder only processes new videos. English and Russian interface. Requirements: Windows 11 x64, FFmpeg in PATH (winget install Gyan.FFmpeg), NVIDIA GeForce GTX 10-series or newer for fast encoding. No network access, no telemetry.
+
+## Install
+- Zip (latest release): https://github.com/megarohas/right-click-video-compressor/releases/latest/download/right-click-video-compressor.zip
+- Extract to a permanent folder, double-click install.cmd, pick the language (1 English, 2 Russian), allow one administrator prompt (trusts the certificate of the signed menu package; refusing gives a classic registry menu item for folders only).
+- Uninstall: uninstall.cmd.
+
+## Batch files (also in "Send to" and usable by drag and drop)
+- convert.bat: selected files or a folder without subfolders, width up to 1200
+- convert_recursive.bat: a folder with all subfolders
+- convert_force.bat: also re-encodes already compressed and compact files
+- convert_fullres.bat, convert_fullres_recursive.bat: keep the resolution
+- Arguments: paths, or "@list.txt" (UTF-8, one path per line). Settings at the top: VC_WIDTH, VC_CQ (26), VC_TENBIT, VC_MINSAVE (10), VC_RECURSE, VC_FORCE. Testing: VC_DRYRUN=1, VC_YES=1, VC_NOPAUSE=1. Language: VC_LANG=ru.
+
+## Docs
+- English README: https://github.com/megarohas/right-click-video-compressor/blob/main/README.md
+- Russian README: https://github.com/megarohas/right-click-video-compressor/blob/main/README.ru.md
+- Source map: convert.bat (batch header + PowerShell script after ##PS##), install-menu.ps1 (menu package, certificate, Send to), shellext/src/VideoConvertMenu.cpp (IExplorerCommand in a sparse MSIX package), tests/run_tests.py (synthetic clips), tests/menu_test.ps1 (the real File Explorer menu)
