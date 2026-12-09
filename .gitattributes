@@ -9,3 +9,7 @@
 *.css text eol=lf
 *.json text eol=lf
 *.sh text eol=lf
+
+# GitHub: each batch file is a short batch header around a PowerShell script; the variants are generated
+convert*.bat linguist-language=PowerShell
+convert_*.bat linguist-generated=true
