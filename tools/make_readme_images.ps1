@@ -1,6 +1,8 @@
 ﻿# Draws the README pictures in English and in Russian:
 #   docs/menu.png, docs/menu.ru.png       - the item in the Windows 11 File Explorer menu (a folder, three videos);
-#   docs/console.png, docs/console.ru.png - the window of the batch file: the plan and the first files.
+#   docs/console.png, docs/console.ru.png - the window of the batch file: the plan and the first files;
+#   docs/social-preview.png               - the 1280x640 picture of link previews
+#                                           (GitHub: Settings -> General -> Social preview).
 # These are illustrations with the program's own texts, not screenshots: there are no real paths or names in
 # them, and they can be redrawn after a change.
 #   powershell -ExecutionPolicy Bypass -File tools\make_readme_images.ps1
@@ -263,4 +265,55 @@ foreach ($lang in 'en', 'ru') {
     $c.Bmp.Save((Join-Path $docs "console$suffix.png"), [Drawing.Imaging.ImageFormat]::Png)
     $g.Dispose(); $c.Bmp.Dispose()
 }
-Write-Host "Drawn: $docs\menu.png, menu.ru.png, console.png, console.ru.png"
+# ---------------------------------------------------------------- docs/social-preview.png
+function Draw-Glow($G, [float]$X, [float]$Y, [float]$R, [string]$Hex, [int]$Alpha) {
+    $p = New-Object Drawing.Drawing2D.GraphicsPath
+    $p.AddEllipse($X - $R, $Y - $R, 2 * $R, 2 * $R)
+    $b = New-Object Drawing.Drawing2D.PathGradientBrush $p
+    $b.CenterColor = Col $Hex $Alpha
+    $b.SurroundColors = [Drawing.Color[]]@((Col $Hex 0))
+    $G.FillPath($b, $p)
+}
+$L = $Text.en
+$W = 1280; $H = 640
+$c = New-Canvas $W $H
+$g = $c.G
+$g.FillRectangle((New-Object Drawing.Drawing2D.LinearGradientBrush (New-Object Drawing.PointF 0, 0), (New-Object Drawing.PointF $W, $H), (Col '#1B1230'), (Col '#09090F')), 0, 0, $W, $H)
+Draw-Glow $g 760 470 520 '#7C3AED' 90
+Draw-Glow $g 1180 90 360 '#DB2777' 60
+$logo = [Drawing.Image]::FromFile((Join-Path $root 'shellext\logo.png'))
+$g.DrawImage($logo, 60, 44, 92, 92)
+$logo.Dispose()
+$big = New-Object Drawing.Font 'Segoe UI', 54, ([Drawing.FontStyle]::Bold), ([Drawing.GraphicsUnit]::Pixel)
+$g.DrawString('Right-Click Video Compressor', $big, $white, (New-Object Drawing.RectangleF 170, 44, 1080, 92), $fmtMid)
+$tag = New-Object Drawing.Font 'Segoe UI', 26, ([Drawing.GraphicsUnit]::Pixel)
+$g.DrawString('Shrink whole folders of videos from the Windows 11 right-click menu.', $tag, (Brush '#D4CDEA'), 62, 152)
+$chipFont = New-Object Drawing.Font 'Segoe UI Semibold', 19, ([Drawing.GraphicsUnit]::Pixel)
+$x = 62
+foreach ($t in 'HEVC on NVIDIA GPUs', 'All audio & subtitles kept', 'Verified before delete', 'Free & open source') {
+    $cw = [Math]::Ceiling($measure.MeasureString($t, $chipFont).Width) + 30     # not $w: PowerShell names ignore case
+    $g.FillPath((Brush '#FFFFFF' 22), (RoundRect $x 204 $cw 40 20))
+    $g.DrawPath((New-Object Drawing.Pen (Col '#FFFFFF' 60), 1), (RoundRect $x 204 $cw 40 20))
+    $g.DrawString($t, $chipFont, (Brush '#EEEAFB'), (New-Object Drawing.RectangleF $x, 204, $cw, 40), $fmtCtr)
+    $x += $cw + 12
+}
+# the menu of a folder, a bit bigger than in the README and centred: its content spans x = 24 .. right
+$menuW = [Math]::Max(330, (Text-Width (@($L.Folder) + $L.Menu)) + 44 + 40)
+$subW = (Text-Width $L.Subs) + 16 + 40
+$k = 1.2
+$right = 176 + $menuW - 4 + $subW
+$g.TranslateTransform((($W - ($right - 24) * $k) / 2 - 24 * $k), 262)
+$g.ScaleTransform($k, $k)
+$rows = @(@($L.Rows1[0], 'folder', $false), @($L.Rows1[1], 'folder', $true), @($L.Rows1[2], 'folder', $false))
+$null = Draw-Scene $g 0 $rows $L.Folder $L $menuW $subW
+$g.Dispose()
+$final = New-Object Drawing.Bitmap $W, $H, ([Drawing.Imaging.PixelFormat]::Format24bppRgb)
+$g = [Drawing.Graphics]::FromImage($final)
+$g.InterpolationMode = 'HighQualityBicubic'
+$g.PixelOffsetMode = 'HighQuality'
+$g.DrawImage($c.Bmp, 0, 0, $W, $H)
+$g.Dispose(); $c.Bmp.Dispose()
+$final.Save((Join-Path $docs 'social-preview.png'), [Drawing.Imaging.ImageFormat]::Png)
+$final.Dispose()
+
+Write-Host "Drawn: $docs\menu.png, menu.ru.png, console.png, console.ru.png, social-preview.png"
